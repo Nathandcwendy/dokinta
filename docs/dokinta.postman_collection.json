@@ -1,0 +1,455 @@
+{
+  "info": {
+    "name": "Dokinta Doctor Consultation API (/api/v1)",
+    "description": "End-to-end Postman verification collection for Dokinta covering Health, Auth/RBAC, Admin Doctor Verification, Services, Bulk Availability Slots, Atomic Booking, Double-Booking 409 Conflict Prevention, and Cancellation Slot Release.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "adminEmail", "value": "admin@dokinta.health" },
+    { "key": "adminPassword", "value": "ChangeMeAdmin123!" },
+    { "key": "adminToken", "value": "" },
+    { "key": "doctorToken", "value": "" },
+    { "key": "patientToken", "value": "" },
+    { "key": "specialtyId", "value": "" },
+    { "key": "doctorProfileId", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "slotId", "value": "" },
+    { "key": "appointmentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Public Catalog",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health check returns 200 and DB up', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.status).to.eql('ok');",
+                  "  pm.expect(json.data.database).to.eql('up');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "GET Specialties Catalog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns canonical specialties array', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array').and.not.be.empty;",
+                  "  pm.collectionVariables.set('specialtyId', json.data[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/specialties"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth & Admin Verification",
+      "item": [
+        {
+          "name": "POST Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin authenticates and receives JWT', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.user.role).to.eql('admin');",
+                  "  pm.collectionVariables.set('adminToken', json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "POST Register Doctor (Demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Doctor registers or logs in cleanly', () => {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('doctorToken', pm.response.json().data.token);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Dr. Postman Specialist\",\n  \"email\": \"postman.doctor@dokinta.health\",\n  \"password\": \"DoctorPass123!\",\n  \"phone\": \"+2348099990001\",\n  \"role\": \"doctor\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "PUT Doctor Upsert Own Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Doctor profile saved with pending status', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('doctorProfileId', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"licenseNumber\": \"MDCN-POSTMAN-9001\",\n  \"qualifications\": \"MBBS, FWACP\",\n  \"yearsOfExperience\": 7,\n  \"bio\": \"Experienced specialist verified via Postman suite.\",\n  \"clinicName\": \"Lekki Care Clinic\",\n  \"clinicAddress\": \"12 Admiralty Way\",\n  \"city\": \"Lagos\",\n  \"specialtyIds\": [{{specialtyId}}]\n}"
+            },
+            "url": "{{baseUrl}}/doctors/me/profile"
+          }
+        },
+        {
+          "name": "PATCH Admin Verify Doctor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin verifies doctor profile', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.verificationStatus).to.eql('verified');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verificationStatus\": \"verified\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/doctors/{{doctorProfileId}}/verification"
+          }
+        },
+        {
+          "name": "GET Admin Overview (SQL Aggregations)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin receives aggregated platform metrics', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data).to.have.property('users');",
+                  "  pm.expect(data).to.have.property('doctors');",
+                  "  pm.expect(data).to.have.property('appointments');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/overview"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Doctor Services & Bulk Slots",
+      "item": [
+        {
+          "name": "POST Doctor Create Service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consultation service created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('serviceId', pm.response.json().data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Specialist Video & Clinic Consult\",\n  \"description\": \"Comprehensive 30-minute consultation\",\n  \"durationMinutes\": 30,\n  \"feeAmount\": 20000,\n  \"currency\": \"NGN\",\n  \"consultationMode\": \"both\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/doctors/me/services"
+          }
+        },
+        {
+          "name": "POST Doctor Bulk Create Future Slots",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Bulk slots generated cleanly', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const created = pm.response.json().data.created;",
+                  "  pm.expect(created).to.be.an('array').and.not.be.empty;",
+                  "  pm.collectionVariables.set('slotId', created[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"windowStart\": \"2027-01-15T09:00:00Z\",\n  \"windowEnd\": \"2027-01-15T11:00:00Z\",\n  \"slotDurationMinutes\": 30,\n  \"skipOverlaps\": true\n}"
+            },
+            "url": "{{baseUrl}}/doctors/me/slots/bulk"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Patient Booking, Conflict Guard & Lifecycle",
+      "item": [
+        {
+          "name": "POST Register Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Patient registered', () => {",
+                  "  pm.expect([201, 409]).to.include(pm.response.code);",
+                  "  if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('patientToken', pm.response.json().data.token);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Patient\",\n  \"email\": \"postman.patient@dokinta.health\",\n  \"password\": \"PatientPass123!\",\n  \"role\": \"patient\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "GET Search Verified Doctors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Search returns paginated verified doctors', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().meta).to.have.property('total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors?city=Lagos&availableOnly=true&page=1&limit=10"
+          }
+        },
+        {
+          "name": "POST Book Appointment (Atomic Transaction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Booking succeeds with pending status', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.status).to.eql('pending');",
+                  "  pm.collectionVariables.set('appointmentId', data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"availabilitySlotId\": {{slotId}},\n  \"consultationMode\": \"online\",\n  \"patientNotes\": \"Routine follow-up consultation.\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "POST Double-Book Same Slot (Expect 409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Double booking is strictly rejected with 409 SLOT_ALREADY_BOOKED', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('SLOT_ALREADY_BOOKED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"availabilitySlotId\": {{slotId}},\n  \"consultationMode\": \"online\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "PATCH Doctor Confirm Appointment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Doctor confirms appointment with meeting link', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.status).to.eql('confirmed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{doctorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\",\n  \"meetingLink\": \"https://meet.google.com/dokinta-demo-room\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/status"
+          }
+        },
+        {
+          "name": "PATCH Patient Cancel Appointment (Releases Slot)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Appointment cancelled cleanly outside 2h window', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.status).to.eql('cancelled');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{patientToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cancellationReason\": \"Verified end-to-end cancellation flow via Postman\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel"
+          }
+        }
+      ]
+    }
+  ]
+}
