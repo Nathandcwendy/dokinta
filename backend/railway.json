@@ -4,8 +4,7 @@
     "buildCommand": "npm ci && npm run build"
   },
   "deploy": {
-    "preDeployCommand": "npm run db:migrate:prod && npm run db:seed:prod",
-    "startCommand": "npm run start",
+    "startCommand": "npm run start:railway",
     "healthcheckPath": "/api/v1/health",
     "healthcheckTimeout": 60,
     "restartPolicyType": "ON_FAILURE",

@@ -10,9 +10,9 @@
 
 ## Live Deployment URLs
 
-- **Frontend (Railway):** `<add-your-railway-frontend-url>`
-- **Backend API (Railway):** `<add-your-railway-backend-url>/api/v1`
-- **API Health Check:** `<add-your-railway-backend-url>/api/v1/health`
+- **Frontend (Railway):** https://dokinta-web-production.up.railway.app
+- **Backend API (Railway):** https://dokinta-api-production.up.railway.app/api/v1
+- **API Health Check:** https://dokinta-api-production.up.railway.app/api/v1/health
 
 ---
 
@@ -197,7 +197,8 @@ Make sure your latest commits are pushed to GitHub (`backend/.env` and `frontend
    ```env
    NODE_ENV=production
    MYSQL_URL=${{MySQL.MYSQL_URL}}
-   DB_SSL=false
+   DB_SSL=true
+   DB_SSL_REJECT_UNAUTHORIZED=false
    JWT_SECRET=<generate-a-strong-32+-character-random-secret>
    JWT_EXPIRES_IN=24h
    CORS_ORIGIN=https://<your-railway-frontend-domain>
