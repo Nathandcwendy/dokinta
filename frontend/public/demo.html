@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dokinta — Live Project Demonstration Video</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: radial-gradient(circle at top left, #ecfdf5 0%, #f8faf9 50%, #ffffff 100%);
+        color: #0f2921;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 18px 48px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 1040px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      header img {
+        height: 44px;
+        width: auto;
+      }
+      .nav-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .btn:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+      }
+      .btn-primary {
+        background: #10b981;
+        color: #06281e;
+      }
+      .btn-outline {
+        background: #ffffff;
+        color: #0f2921;
+        border: 1px solid #cce6dc;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #d5ebe2;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 20px 55px rgba(15, 41, 33, 0.08);
+      }
+      .pill {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: #d1fae5;
+        color: #065f46;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        margin-bottom: 10px;
+      }
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: clamp(22px, 3vw, 30px);
+        letter-spacing: -0.4px;
+      }
+      p.desc {
+        margin: 0 0 20px 0;
+        color: #466359;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      .player-wrap {
+        position: relative;
+        width: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0b1f19;
+        border: 1px solid #cbe6db;
+      }
+      video {
+        width: 100%;
+        display: block;
+        aspect-ratio: 16 / 9;
+        background: #0b1f19;
+      }
+      .chapters {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+      }
+      .chapter {
+        background: #f5fcf9;
+        border: 1px solid #d7ede4;
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .chapter strong {
+        display: block;
+        font-size: 13.5px;
+        color: #0f2921;
+        margin-bottom: 3px;
+      }
+      .chapter span {
+        font-size: 12.5px;
+        color: #4f6d62;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a href="/">
+          <img src="/logo-full.svg" alt="Dokinta — Doctor Consultations" />
+        </a>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="/">Open Live App</a>
+          <a class="btn btn-outline" href="/dokinta-demo.mp4" download>Download MP4</a>
+          <a
+            class="btn btn-outline"
+            href="https://github.com/Nathandcwendy/dokinta"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub Repo
+          </a>
+        </div>
+      </header>
+
+      <main class="card">
+        <span class="pill">TECH4YOUTH CAPSTONE · PROJECT 3 DEMONSTRATION</span>
+        <h1>Dokinta — Full-Stack Doctor Consultation Booking Walkthrough</h1>
+        <p class="desc">
+          End-to-end narrated walkthrough of the live production deployment covering public doctor
+          discovery, Light/Dark OKLCH themes, atomic MySQL booking transactions, Doctor &amp; Admin
+          RBAC portals, online telehealth links, and slot-releasing cancellations.
+        </p>
+
+        <div class="player-wrap">
+          <video controls preload="metadata" playsinline>
+            <source src="/dokinta-demo.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video playback.
+            <a href="/dokinta-demo.mp4">Download the MP4 video directly</a>.
+          </video>
+        </div>
+
+        <div class="chapters">
+          <div class="chapter">
+            <strong>1. Public Discovery</strong>
+            <span>Landing page, Dark/Light themes, verified doctors &amp; Naira service pricing</span>
+          </div>
+          <div class="chapter">
+            <strong>2. Atomic Patient Booking</strong>
+            <span>JWT sign-in, live slot picker, MySQL FOR UPDATE &amp; active_slot_id guard</span>
+          </div>
+          <div class="chapter">
+            <strong>3. Doctor Portal</strong>
+            <span>SQL-aggregated KPIs, Bulk Slot Generator &amp; telehealth link confirmation</span>
+          </div>
+          <div class="chapter">
+            <strong>4. Admin &amp; Slot Release</strong>
+            <span>Platform analytics, license verification, user controls &amp; 2h cancellation</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

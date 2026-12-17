@@ -13,6 +13,7 @@
 - **Frontend (Railway):** https://dokinta-web-production.up.railway.app
 - **Backend API (Railway):** https://dokinta-api-production.up.railway.app/api/v1
 - **API Health Check:** https://dokinta-api-production.up.railway.app/api/v1/health
+- **Project Demonstration Video:** https://dokinta-web-production.up.railway.app/demo.html
 
 ---
 

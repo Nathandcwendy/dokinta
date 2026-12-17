@@ -30,10 +30,12 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.txt': 'text/plain; charset=utf-8',
 };
 
-function sendFile(res, filePath, isHashedAsset) {
+function sendFile(req, res, filePath, isHashedAsset) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const cacheControl = isHashedAsset
@@ -42,11 +44,54 @@ function sendFile(res, filePath, isHashedAsset) {
       ? 'no-cache'
       : 'public, max-age=3600';
 
+  const stat = fs.statSync(filePath);
+  const fileSize = stat.size;
+  const range = req.headers.range;
+
+  // Support HTTP byte-range requests so browsers can seek/stream MP4 videos cleanly.
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (!match) {
+      res.writeHead(416, { 'Content-Range': `bytes */${fileSize}` });
+      res.end();
+      return;
+    }
+
+    const start = match[1] ? Number(match[1]) : 0;
+    const end = match[2] ? Math.min(Number(match[2]), fileSize - 1) : fileSize - 1;
+    if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= fileSize) {
+      res.writeHead(416, { 'Content-Range': `bytes */${fileSize}` });
+      res.end();
+      return;
+    }
+
+    res.writeHead(206, {
+      'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+      'Content-Type': contentType,
+      'Cache-Control': cacheControl,
+      'X-Content-Type-Options': 'nosniff',
+    });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+    fs.createReadStream(filePath, { start, end }).pipe(res);
+    return;
+  }
+
   res.writeHead(200, {
+    'Accept-Ranges': 'bytes',
+    'Content-Length': fileSize,
     'Content-Type': contentType,
     'Cache-Control': cacheControl,
     'X-Content-Type-Options': 'nosniff',
   });
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
   fs.createReadStream(filePath).pipe(res);
 }
 
@@ -72,13 +117,13 @@ const server = http.createServer((req, res) => {
 
   if (isInsideDist && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
     const isHashedAsset = decodedPath.startsWith('/assets/');
-    sendFile(res, candidate, isHashedAsset);
+    sendFile(req, res, candidate, isHashedAsset);
     return;
   }
 
   // Fallback to index.html for React Router client-side routes (e.g. /doctors/20731, /doctor/dashboard).
   if (fs.existsSync(indexFile)) {
-    sendFile(res, indexFile, false);
+    sendFile(req, res, indexFile, false);
     return;
   }
 
