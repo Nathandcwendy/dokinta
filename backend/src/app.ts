@@ -39,6 +39,9 @@ function isLocalNetworkOrigin(origin: string): boolean {
 export function createApp(): Express {
   const app = express();
 
+  // Trust the first reverse proxy (Railway / cloud load balancer) so rate-limiting sees real client IPs.
+  app.set('trust proxy', 1);
+
   const allowedOrigins = env.CORS_ORIGIN.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);

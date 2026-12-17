@@ -18,7 +18,7 @@ export const pool = mysql.createPool({
   queueLimit: 0,
   // Force UTC on every MySQL session so DATETIME columns stay timezone-consistent.
   timezone: 'Z',
-  ...(env.DB_SSL ? { ssl: { rejectUnauthorized: true } } : {}),
+  ...(env.DB_SSL ? { ssl: { rejectUnauthorized: env.DB_SSL_REJECT_UNAUTHORIZED } } : {}),
 });
 
 export const db = drizzle(pool, { schema, mode: 'default' });

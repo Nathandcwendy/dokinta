@@ -12,7 +12,6 @@ import {
   Moon,
   Search,
   ShieldCheck,
-  Stethoscope,
   Sun,
   Tags,
   UserCircle,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { DokintaLogo } from '../components/brand/DokintaLogo';
 import { Badge, Button } from '../components/ui/Primitives';
 import { useAuth } from '../context/useAuth';
 import { useTheme } from '../context/useTheme';
@@ -95,11 +95,8 @@ export function DashboardLayout() {
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Stethoscope className="h-4 w-4" />
-            </span>
-            <span className="text-base font-bold">Dokinta</span>
+          <Link to="/" className="flex items-center">
+            <DokintaLogo size="sm" />
           </Link>
           <Badge tone="primary">{user.role}</Badge>
         </div>
@@ -130,10 +127,9 @@ export function DashboardLayout() {
               <Link
                 to="/"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center gap-2 font-bold"
+                className="flex items-center"
               >
-                <Stethoscope className="h-5 w-5" />
-                <span>Dokinta</span>
+                <DokintaLogo size="sm" />
               </Link>
               <button
                 type="button"

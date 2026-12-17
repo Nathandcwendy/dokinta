@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { getErrorMessage } from '../../api/client';
+import { DokintaMark } from '../../components/brand/DokintaLogo';
 import { Alert, Button, Card, FieldWrapper, Input } from '../../components/ui/Primitives';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../utils/format';
@@ -76,6 +77,9 @@ export function RegisterPage() {
     <div className="mx-auto flex max-w-lg flex-col justify-center px-4 py-12 sm:py-16">
       <Card className="p-6 sm:p-8">
         <div className="mb-6 text-center">
+          <div className="mb-3 flex justify-center">
+            <DokintaMark size="lg" />
+          </div>
           <h1 className="text-2xl font-bold tracking-tight">Create your Dokinta account</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Book verified consultations as a patient, or manage your medical practice as a doctor.

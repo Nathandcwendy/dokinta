@@ -1,11 +1,11 @@
 /**
  * User sign-in page with Zod validation and role-aware redirect after authentication.
  */
-import { Stethoscope } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { getErrorMessage } from '../../api/client';
+import { DokintaMark } from '../../components/brand/DokintaLogo';
 import { Alert, Button, Card, FieldWrapper, Input } from '../../components/ui/Primitives';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../utils/format';
@@ -67,8 +67,8 @@ export function LoginPage() {
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:py-20">
       <Card className="p-6 sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-            <Stethoscope className="h-6 w-6" />
+          <div className="mb-3 flex justify-center">
+            <DokintaMark size="lg" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Welcome back to Dokinta</h1>
           <p className="mt-1 text-sm text-muted-foreground">

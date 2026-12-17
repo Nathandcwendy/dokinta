@@ -209,13 +209,16 @@
 - **Alternatives Considered:** Light-only Teal Clinical Trust; Light-only Indigo SaaS Health.
 - **Rationale & Trade-offs:** Reflects the developer's exact brand aesthetic with crisp modern OKLCH tokens and light/dark parity while maintaining WCAG AA legibility and responsive polish.
 
-### ADR-020: Hosting & Deployment Platforms
+### ADR-020: Hosting & Deployment Platforms (Revised for Railway All-in-One)
 - **Gate:** Gate 6
 - **Date:** 2026-12-17
 - **Status:** `Approved`
-- **Decision:** Target **Vercel** for `frontend/` (with `vercel.json` SPA rewrites), **Render** for `backend/` (with `render.yaml` build/start spec), and **Aiven Free MySQL** (or **Railway MySQL**) with `DB_SSL=true` for the hosted MySQL 8 database.
-- **Alternatives Considered:** Railway All-in-One; Netlify + Render + Managed MySQL.
-- **Rationale & Trade-offs:** Cleanly matches our independent `frontend/` + `backend/` folder structure (ADR-007), provides free/student-friendly tiers with GitHub auto-deploy, and keeps CORS + Bearer JWT auth straightforward across separate origins.
+- **Decision:** Deploy **all three services on Railway** in a single Railway project:
+  - **MySQL 8:** Railway managed MySQL service connected via private networking (`MYSQL_URL` / `MYSQLHOST` / `DB_*`).
+  - **Backend (`backend/`):** Railway Node service configured via `backend/railway.json` (`preDeployCommand` running compiled migrations + idempotent seed, `healthcheckPath: /api/v1/health`, `trust proxy` enabled for rate limiting behind Railway's edge proxy).
+  - **Frontend (`frontend/`):** Railway Node service configured via `frontend/railway.json`, building the Vite bundle with `VITE_API_BASE_URL` and serving `dist/` via `serve -s dist` for clean React Router SPA fallback routing.
+- **Alternatives Considered:** Vercel (`frontend/`) + Render (`backend/`) + Aiven MySQL (initial Gate 6 draft); Netlify + Render + Managed MySQL.
+- **Rationale & Trade-offs:** Unifies logs, environment variable references (`${{MySQL.MYSQL_URL}}`), and private DB networking inside one Railway dashboard, simplifying capstone deployment and live troubleshooting.
 
 ### ADR-021: Verification Suite & Capstone Deliverables Bundle
 - **Gate:** Gate 6
@@ -264,7 +267,7 @@
 
 ### Gate 6 — Verification, Documentation & Deployment (`Approved`)
 - [x] Approve critical automated test cases & Postman test collection — *Approved: 19 automated Vitest/Supertest tests + Postman v2.1 collection with conflict assertions (ADR-021)*
-- [x] Approve hosting platforms for frontend, backend, and MySQL database — *Approved: Vercel (`frontend/`) + Render (`backend/`) + Aiven/Railway Managed MySQL (ADR-020)*
+- [x] Approve hosting platforms for frontend, backend, and MySQL database — *Approved: Railway All-in-One (`frontend/` + `backend/` + Railway MySQL) (ADR-020, revised)*
 - [x] Finalize README, API docs, screenshots, and presentation checklist — *Approved: Full Capstone Deliverables Bundle (`README.md`, `vercel.json`, `render.yaml`, Postman collection, proposal, wireframes, presentation guide) (ADR-021)*
 
 ---

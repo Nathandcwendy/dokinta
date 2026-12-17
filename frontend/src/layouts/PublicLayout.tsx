@@ -1,9 +1,10 @@
 /**
  * Public application shell featuring responsive navigation, theme toggle, and clean footer.
  */
-import { Menu, Moon, Stethoscope, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { DokintaLogo, DokintaMark } from '../components/brand/DokintaLogo';
 import { Button } from '../components/ui/Primitives';
 import { useAuth } from '../context/useAuth';
 import { useTheme } from '../context/useTheme';
@@ -23,11 +24,8 @@ export function PublicLayout() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-              <Stethoscope className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-bold tracking-tight">Dokinta</span>
+          <Link to="/" className="flex items-center">
+            <DokintaLogo size="md" />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
@@ -163,7 +161,7 @@ export function PublicLayout() {
       <footer className="border-t border-border bg-card/60 py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 font-medium text-foreground">
-            <Stethoscope className="h-4 w-4" aria-hidden="true" />
+            <DokintaMark size="xs" />
             <span>Dokinta Consultation Booking Platform</span>
           </div>
           <p>Conflict-free doctor discovery, real-time slot scheduling, and verified medical care.</p>

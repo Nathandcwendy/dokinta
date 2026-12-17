@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="./frontend/public/logo-full.svg" alt="Dokinta — Doctor Consultations" height="56" />
+</p>
+
 # Dokinta — Doctor Consultation Booking Platform
 
 **Dokinta** is a full-stack doctor discovery and consultation booking platform built for the **TECH4YOUTH Full-Stack Web Development Capstone (Project 3: Appointment Booking Platform)**. It connects patients with admin-verified doctors for in-person and online consultations while enforcing strict server-side and MySQL-level conflict prevention.
@@ -6,9 +10,9 @@
 
 ## Live Deployment URLs
 
-- **Frontend (Vercel):** `<add-your-vercel-url-after-deploy>`
-- **Backend API (Render):** `<add-your-render-url-after-deploy>/api/v1`
-- **API Health Check:** `<add-your-render-url-after-deploy>/api/v1/health`
+- **Frontend (Railway):** `<add-your-railway-frontend-url>`
+- **Backend API (Railway):** `<add-your-railway-backend-url>/api/v1`
+- **API Health Check:** `<add-your-railway-backend-url>/api/v1/health`
 
 ---
 
@@ -50,7 +54,7 @@
 | **Backend** | Node.js, Express.js, TypeScript, Drizzle ORM (`mysql2`), Zod, `bcrypt`, `jsonwebtoken`, `helmet`, `cors`, `express-rate-limit` |
 | **Database** | MySQL 8 (InnoDB, 7 normalized tables, foreign keys, `CHECK` & `UNIQUE` constraints, composite indexes) |
 | **Quality & Testing** | ESLint, Prettier, Vitest, Supertest, Postman v2.1 Collection |
-| **Deployment** | Vercel (`frontend/`), Render (`backend/`), Aiven Free MySQL / Railway MySQL |
+| **Deployment** | Railway All-in-One (`frontend/` + `backend/` + Railway Managed MySQL 8) |
 
 Every architectural choice and trade-off is logged in [DECISIONS.md](./DECISIONS.md).
 
@@ -173,19 +177,53 @@ Import [`docs/dokinta.postman_collection.json`](./docs/dokinta.postman_collectio
 
 ---
 
-## Deployment Guide (Vercel + Render + Aiven/Railway MySQL)
+## Deployment Guide (Railway All-in-One — ADR-020)
 
-1. **MySQL Database (Aiven Free MySQL or Railway):**
-   - Create a MySQL 8 service and note `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`.
-   - From `backend/`, run `npm run db:migrate` and `npm run db:seed` pointed at your cloud MySQL credentials with `DB_SSL=true`.
-2. **Backend API (Render):**
-   - Connect your GitHub repo on Render (uses root [`render.yaml`](./render.yaml) with `rootDir: backend`).
-   - Set environment variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL=true`, `JWT_SECRET`, and `CORS_ORIGIN=https://<your-vercel-app>.vercel.app`.
-   - Confirm `GET https://<your-render-service>.onrender.com/api/v1/health` returns `database: "up"`.
-3. **Frontend (Vercel):**
-   - Import the GitHub repo in Vercel with **Root Directory** set to `frontend`.
-   - Set `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api/v1`.
-   - Deploy (`frontend/vercel.json` handles React Router SPA fallbacks automatically).
+Deploy all three services (**MySQL**, **Backend API**, and **Frontend SPA**) inside a single Railway project from your GitHub repository:
+
+### Step 1: Push Your Repo to GitHub
+Make sure your latest commits are pushed to GitHub (`backend/.env` and `frontend/.env` are gitignored).
+
+### Step 2: Create a Railway Project & Add MySQL
+1. In [Railway](https://railway.com/), click **New Project → Add Database → MySQL**.
+2. Wait ~30 seconds for the MySQL service to become **Active**. Railway automatically exposes `MYSQL_URL` on its private internal network.
+
+### Step 3: Deploy the Backend Service (`backend/`)
+1. Inside the same Railway project, click **+ New → GitHub Repo** and select your `dokinta` repository.
+2. Open the new service's **Settings**:
+   - Set **Root Directory** to `backend` (Railway will automatically detect [`backend/railway.json`](./backend/railway.json), run `npm ci && npm run build`, execute migrations + idempotent seed in `preDeployCommand`, and check `/api/v1/health`).
+   - Under **Networking → Public Networking**, click **Generate Domain** (e.g. `dokinta-api-production.up.railway.app`).
+3. Open the service's **Variables** tab and add:
+   ```env
+   NODE_ENV=production
+   MYSQL_URL=${{MySQL.MYSQL_URL}}
+   DB_SSL=false
+   JWT_SECRET=<generate-a-strong-32+-character-random-secret>
+   JWT_EXPIRES_IN=24h
+   CORS_ORIGIN=https://<your-railway-frontend-domain>
+   SEED_ADMIN_EMAIL=admin@dokinta.health
+   SEED_ADMIN_PASSWORD=<choose-a-strong-admin-password>
+   SEED_ADMIN_NAME=Dokinta System Admin
+   ```
+   *(You can temporarily set `CORS_ORIGIN=http://localhost:5173` while deploying the frontend, then update it to the exact `https://<frontend>.up.railway.app` URL once generated in Step 4.)*
+4. Verify `https://<your-railway-backend-domain>/api/v1/health` returns `{"data":{"status":"ok","database":"up",...}}`.
+
+### Step 4: Deploy the Frontend Service (`frontend/`)
+1. In the same Railway project, click **+ New → GitHub Repo** and select your `dokinta` repository again.
+2. Open the service's **Settings**:
+   - Set **Root Directory** to `frontend` (Railway will automatically detect [`frontend/railway.json`](./frontend/railway.json), build Vite `dist/`, and run `node server.mjs` with React Router SPA fallback).
+   - Under **Networking → Public Networking**, click **Generate Domain** (e.g. `dokinta-web-production.up.railway.app`).
+3. Open the service's **Variables** tab and add:
+   ```env
+   VITE_API_BASE_URL=https://<your-railway-backend-domain>/api/v1
+   ```
+   *(Important: Vite injects `VITE_*` variables at build time, so redeploy the frontend if you ever change `VITE_API_BASE_URL`.)*
+4. Go back to the **Backend** service's **Variables** and set `CORS_ORIGIN=https://<your-railway-frontend-domain>` (no trailing slash), then let the backend redeploy.
+
+### Step 5: Verify Live End-to-End
+- Open `https://<your-railway-frontend-domain>` and confirm verified doctors load from Railway MySQL.
+- Refresh a nested route like `/doctors` or `/login` to verify `frontend/server.mjs` SPA fallback works without 404s.
+- Import [`docs/dokinta.postman_collection.json`](./docs/dokinta.postman_collection.json), set `baseUrl` to `https://<your-railway-backend-domain>/api/v1`, and run the verification suite.
 
 ---
 
